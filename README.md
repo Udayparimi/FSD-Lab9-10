@@ -1,130 +1,60 @@
-# Hotel Payment Tracker — Next.js Frontend
+# HotelPay · Next.js reporting
 
-This is a Next.js (App Router) rewrite of the React/Vite frontend. **The
-Express/MongoDB/Nodemailer backend is unchanged** — copy your existing
-`backend/` folder alongside this project (or keep it where it is) and run
-it exactly as before.
+**How can a hotel manager open a populated report and still filter it interactively?** This App Router version explores server rendering alongside client-side search, status filters and a daily billing view. It shares the ledger problem with the Vite project.
 
-## What changed
+<a href="docs/review/desktop.webp"><img width="75%" src="docs/review/desktop.webp" alt="Guest ledger with paid and pending sample transactions"></a> <a href="docs/review/mobile.webp"><img width="22%" src="docs/review/mobile.webp" alt="Guest ledger with paid and pending sample transactions on a phone"></a>
 
-- React Router SPA → Next.js App Router, with file-based routes under
-  `app/` (`/`, `/registration`, `/payments`, `/reports`, `/analytics`,
-  `/about`).
-- **Server-side rendering (SSR)**: `Home`, `About`, `Reports`, and
-  `Analytics` are React Server Components. Reports/Analytics fetch payment
-  data from the API on the server on every request (`cache: "no-store"`)
-  and render fully-formed HTML before it reaches the browser.
-- **Client-side rendering (CSR)**: `Payments` and `Registration` are
-  server components that fetch the initial list on the server (so the
-  first paint already has data, no loading spinner), then hand off to a
-  `"use client"` component (`PaymentsClient.jsx` / `RegistrationClient.jsx`)
-  that owns the interactive state — search/filter, modals, add/edit/delete
-  — and re-fetches from the API in the browser after every mutation.
-- Mobile-first responsive design with Tailwind CSS: a real hamburger menu
-  on small screens (the old Navbar had no mobile treatment), stacked
-  grids/cards below `sm`/`md` breakpoints, horizontally-scrollable tables,
-  and a full-width scrollable modal on small screens.
-- Tailwind CSS is now compiled via PostCSS (`tailwindcss`/`autoprefixer`)
-  instead of the CDN `<script>` tag.
-- Utility styles and original SVG icon masks are bundled locally. No external fonts are loaded.
+*Fictional payment records in a local browser demo · [Desktop](docs/review/desktop.webp) · [Mobile](docs/review/mobile.webp)*
 
-## Project structure
+## How it works
 
-```
-app/
-  layout.jsx                 # root layout: Navbar, fonts, metadata
-  globals.css                # Tailwind + ported custom styles
-  page.jsx                   # Home (Server Component)
-  about/page.jsx              # About (Server Component)
-  reports/page.jsx            # Reports (Server Component, SSR data fetch)
-  analytics/page.jsx          # Analytics (Server Component, SSR data fetch)
-  payments/
-    page.jsx                  # Server Component: SSR initial fetch
-    PaymentsClient.jsx         # "use client": CSR interactivity (CRUD)
-  registration/
-    page.jsx                  # Server Component: SSR initial fetch
-    RegistrationClient.jsx     # "use client": CSR interactivity (CRUD)
-components/
-  Navbar.jsx                  # "use client": mobile hamburger menu
-  Footer.jsx
-lib/
-  api.js                      # fetch wrapper for /api/payments and /api/registrations
-  paymentStats.js             # report/analytics calculations
-public/
-  image/hotel.jpg
+Next.js reads uncached data from the loopback Express API for server rendering. Interactive views use same-origin requests in production. MongoDB stores registrations and payments. The gateway key stays on the server.
+
+**Collected revenue** includes Paid rows only. **Pending** is the outstanding balance. **Billed** is the sum of the two. This project records payments and does not process money.
+
+**Related coursework** · [Plain HTML and JavaScript](https://github.com/Udayparimi/FSD-Lab8/tree/codex/local-hotel-demo) · [React with Vite](https://github.com/Udayparimi/FSD-Lab08/tree/codex/local-hotel-demo). Each version includes its own backend. Occupancy is a placeholder wherever shown. The ledger has no room inventory feed.
+
+## Run locally
+
+Use Node.js 24, npm and a local MongoDB 8 instance on loopback. Start with a **fresh, dedicated database**. The commands use a POSIX shell from the repository root. On PowerShell, set the same variables in the API process environment. The example URI contains no credentials.
+
+```sh
+cd backend
+npm ci
+export MONGO_URI=mongodb://127.0.0.1:27017/review_fsd_lab9_10
+export ENABLE_EMAIL=false
+npm start
 ```
 
-## Setup
+Start the frontend in a second terminal from the repository root.
 
-1. Install dependencies (requires internet access to the npm registry):
+```sh
+npm ci
+npm run dev
+```
 
-   ```bash
-   npm install
-   ```
+Open `http://127.0.0.1:3000/`. The included API listens on loopback port 5000.
 
-2. Copy the env file and adjust if your backend runs somewhere other than
-   `http://localhost:5000`:
+## Try it and verify
 
-   ```bash
-   cp .env.example .env.local
-   ```
+1. Open Payments. Record ₹600 as Paid and ₹350 as Pending for two fictional guests.
+2. Check ₹950 billed and ₹600 collected. Select Pending. The matching balance should be ₹350 and collected revenue should be zero.
+3. Clear filters. Search for a missing guest to check the empty state, then restore the full ledger.
 
-3. In a separate terminal, start the existing backend (unchanged):
+To test an outage, stop the demo API and open Reports. The page should display **Records unavailable**. A successful request with no transactions is the only valid empty ledger. Restart the API and reload the report.
 
-   ```bash
-   cd backend
-   npm install
-   npm start   # or: node server.js
-   ```
+### Optional email exercise
 
-   Make sure `backend/.env` has a valid `MONGO_URI` and, if you want
-   payment-receipt emails to send, the `SMTP_*` values.
+Email is disabled by default. For an isolated test only, set `ENABLE_EMAIL=true` and `TEST_MAIL_TO` to the one permitted demo inbox. Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER` and `SMTP_PASS` on the backend using a test provider. Match the provider’s TLS settings. Keep credentials out of Git and the browser. Use synthetic guest addresses only. Leave delivery off during normal demonstrations.
 
-4. Start the Next.js dev server:
+Run `npm run build` in the repository root for the production bundle. Run `node --test paymentStats.test.mjs` from the repository root for revenue, date ordering and latest-ten regressions.
 
-   ```bash
-   npm run dev
-   ```
+## Access and recovery
 
-   Next.js will print a local URL (typically `http://localhost:3000`).
+Use synthetic data on loopback. Development access is unauthenticated. The private HTTPS configuration supports a single trusted operator. Keep the database private. Follow the [operations guide](OPERATIONS.md) for HTTPS, secret separation, encrypted archives, restore drills and an optional backup timer. Run `python ops/test_backup.py` after installing the recovery dependencies. No live service or backup schedule is enabled by this repository.
 
-## Build for production
+**Next step** · Test the first render and subsequent edits against the same date-boundary fixtures.
 
-Use Node 24. Run `npm ci` in both the repository root and backend, then `npm run build` in the root. Production browsers use same-origin /api requests. Use the private operator configuration below before starting either service. Never bundle operator credentials into JavaScript.
+### Media and license
 
-## Notes
-
-- The registration form's file input still only sends the **filename** to
-  the backend (no multer/file storage there), matching the original
-  behavior.
-- The "Room Occupancy" percentages on the Analytics page are static
-  placeholders (no occupancy data source exists in the API) — preserved
-  from the original app.
-- If the backend isn't running, SSR pages fall back to an empty state
-  instead of crashing (errors are logged server-side).
-
-## Email
-
-Outbound mail is off by default. Only use a test SMTP inbox and synthetic guest addresses. Set `TEST_MAIL_TO` to the only permitted test inbox and `ENABLE_EMAIL=true` explicitly to enable the SMTP integration. The server omits temporary PINs and document names.
-
-## Local development boundary
-
-This is a single-user demo. Use synthetic data. The API binds to 127.0.0.1, limits request sizes, rejects unrecognized origins and disables response caching. Use a local development server on port 3000, 4173, 5173, 5500, 8000 or 8080. Use the included frontend dev server.
-
-Do not expose this API through a public tunnel. An origin check does not authenticate users. Keep credentials in an untracked environment file.
-
-## Verify reporting
-
-Run `node --test paymentStats.test.mjs` with Node 22.12 or newer. Revenue counts paid records only. Filter the ledger and use **Download totals** for a CSV without guest details.
-
-## Interface notes
-
-The ledger uses aggregate values from the displayed transactions. Pending payments are excluded from collected revenue. The interface uses original CSS and no new third-party artwork.
-
-## Private operator mode
-
-This project is for one trusted operator. Local development is loopback-only and uses demo data. Never expose development servers to the network.
-
-For a private installation use Node 24 and set NODE_ENV=production, SITE_ORIGIN (exact HTTPS origin without a trailing slash), MONGO_URI (dedicated storage) and OPERATOR_KEY (at least 32 random URL-safe characters) at runtime on the backend. Keep secrets out of client builds, source control, logs and screenshots.
-
-Require authentication at an HTTPS reverse proxy on the same host for every page and API. Replace any incoming X-Operator-Key with the server-side key after authenticating, send Host 127.0.0.1 to Express and preserve Origin. Disable caching and keep the backend on loopback. Forward /api to Express and all other traffic to the loopback Next.js server. Set OPERATOR_KEY on both servers at runtime. INTERNAL_API_PORT on Next.js must match the backend PORT (default 5000). Never use a NEXT_PUBLIC_ variable for secrets. Verify denied and authorized access before loading records. This is a record tracker, not a payment processor.
+The screenshots show this project running locally. Dependencies retain their own licenses. No standalone project license is included. Ask the author before redistribution.
