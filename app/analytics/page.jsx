@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { paymentsApi } from "../../lib/api.js";
 import {
   calculatePaidCount,
@@ -20,8 +22,14 @@ export default async function Analytics() {
   let payments = [];
   try {
     payments = await paymentsApi.getAll();
-  } catch (err) {
-    console.log("Error loading analytics data:", err);
+  } catch {
+    return (
+      <main className="max-w-3xl mx-auto pt-32 px-6" role="alert">
+        <h1 className="text-2xl font-bold">Records unavailable</h1>
+        <p className="my-4">The service did not return any data. Check the connection and retry.</p>
+        <a className="underline" href="/analytics">Try again</a>
+      </main>
+    );
   }
 
   const totalRevenue = calculateTotalRevenue(payments);
@@ -71,70 +79,22 @@ export default async function Analytics() {
         </div>
       </div>
 
-      {/* ANALYTICS GRID */}
-      <div className="grid lg:grid-cols-2 gap-6 sm:gap-10">
-        {/* REVENUE GRAPH */}
-        <div className="bg-surface border border-border rounded-2xl p-5 sm:p-8">
-          <h2 className="text-xl sm:text-2xl font-semibold mb-8">Monthly Revenue</h2>
-
-          <div className="flex items-end justify-between h-64 overflow-x-auto gap-2">
-            {monthlyData.length === 0 ? (
-              <div className="text-gray-400">No data available</div>
-            ) : (
-              monthlyData.map((data) => {
-                const percentage = (data.revenue / maxRevenue) * 100;
-                const heightPx = Math.max((percentage / 100) * 256, 20);
-
-                return (
-                  <div
-                    key={data.label}
-                    className="flex flex-col items-center gap-3 shrink-0"
-                  >
-                    <div
-                      className="bg-gold w-8 sm:w-10 rounded"
-                      style={{ height: `${heightPx}px` }}
-                    ></div>
-                    <span className="text-xs sm:text-sm">{data.shortLabel}</span>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </div>
-
-        {/* OCCUPANCY */}
-        <div className="bg-surface border border-border rounded-2xl p-5 sm:p-8">
-          <h2 className="text-xl sm:text-2xl font-semibold mb-8">Room Occupancy</h2>
-
-          <div className="space-y-6">
-            <div>
-              <div className="flex justify-between mb-2">
-                <span>Occupied</span>
-                <span>0%</span>
-              </div>
-              <div className="w-full bg-[#2D2622] rounded-full h-4">
-                <div
-                  className="bg-green-500 h-5 rounded-full"
-                  style={{ width: "0%" }}
-                ></div>
-              </div>
+      <section aria-label="Monthly collections" className="bg-[#221D19] border border-[#403327] rounded-2xl p-8">
+        <h2 className="text-2xl font-semibold mb-8">Collected by month</h2>
+        {!monthlyData.length && <p>No dated payments yet.</p>}
+        {monthlyData.map(row => (
+          <div key={row.label} style={{ marginBottom: 18 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+              <span>{row.label}</span>
+              <strong>{formatCurrencyFull(row.revenue)}</strong>
             </div>
-
-            <div>
-              <div className="flex justify-between mb-2">
-                <span>Available</span>
-                <span>0%</span>
-              </div>
-              <div className="w-full bg-[#2D2622] rounded-full h-4">
-                <div
-                  className="bg-blue-500 h-5 rounded-full"
-                  style={{ width: "0%" }}
-                ></div>
-              </div>
+            <div aria-hidden="true" style={{ background: "#423b35", borderRadius: 6, marginTop: 6 }}>
+              <div style={{ width: (row.revenue / maxRevenue * 100) + "%", background: "#c8a96a", height: 10, borderRadius: 6 }} />
             </div>
+            <small>{row.paid} paid · {row.pending} pending</small>
           </div>
-        </div>
-      </div>
+        ))}
+      </section>
 
       {/* RECENT ACTIVITY */}
       <div className="mt-10 sm:mt-12 bg-surface border border-border rounded-2xl p-5 sm:p-8">

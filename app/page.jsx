@@ -83,7 +83,7 @@ export default function Home() {
                 Hotel Analytics
               </h3>
               <p className="text-gray-400">
-                View occupancy, bookings and operational insights with
+                Compare collected and pending payments with
                 interactive dashboards.
               </p>
             </div>
@@ -91,34 +91,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* STATS */}
-      <section className="pb-16 sm:pb-20">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8">
-            <div className="stat-card bg-surface border border-border rounded-2xl p-5 sm:p-8 text-center">
-              <h2 className="text-3xl sm:text-5xl font-bold text-gold">350+</h2>
-              <p className="text-gray-400 mt-2 sm:mt-4 text-sm sm:text-base">Customers</p>
-            </div>
-
-            <div className="stat-card bg-surface border border-border rounded-2xl p-5 sm:p-8 text-center">
-              <h2 className="text-3xl sm:text-5xl font-bold text-gold">₹15L+</h2>
-              <p className="text-gray-400 mt-2 sm:mt-4 text-sm sm:text-base">Revenue</p>
-            </div>
-
-            <div className="stat-card bg-surface border border-border rounded-2xl p-5 sm:p-8 text-center">
-              <h2 className="text-3xl sm:text-5xl font-bold text-gold">92%</h2>
-              <p className="text-gray-400 mt-2 sm:mt-4 text-sm sm:text-base">Occupancy</p>
-            </div>
-
-            <div className="stat-card bg-surface border border-border rounded-2xl p-5 sm:p-8 text-center">
-              <h2 className="text-3xl sm:text-5xl font-bold text-gold">4.8★</h2>
-              <p className="text-gray-400 mt-2 sm:mt-4 text-sm sm:text-base">Guest Rating</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <Footer text="© 2026 Hotel Payment Tracker | Lab 2 Project" />
+      <Footer text="© 2026 Hotel Payment Tracker" />
     </>
   );
 }

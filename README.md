@@ -129,3 +129,11 @@ Run `node --test paymentStats.test.mjs` with Node 22.12 or newer. Revenue counts
 ## Interface notes
 
 The ledger uses aggregate values from the displayed transactions. Pending payments are excluded from collected revenue. The interface uses original CSS and no new third-party artwork.
+
+## Private operator mode
+
+This project is for one trusted operator. Local development is loopback-only and uses demo data. Never expose development servers to the network.
+
+For a private installation use Node 24 and set NODE_ENV=production, SITE_ORIGIN (exact HTTPS origin without a trailing slash), MONGO_URI (dedicated storage) and OPERATOR_KEY (at least 32 random URL-safe characters) at runtime on the backend. Keep secrets out of client builds, source control, logs and screenshots.
+
+Require authentication at an HTTPS reverse proxy on the same host for every page and API. Replace any incoming X-Operator-Key with the server-side key after authenticating, send Host 127.0.0.1 to Express and preserve Origin. Disable caching and keep the backend on loopback. Forward /api to Express and all other traffic to the loopback Next.js server. Set OPERATOR_KEY on both servers at runtime. INTERNAL_API_PORT on Next.js must match the backend PORT (default 5000). Never use a NEXT_PUBLIC_ variable for secrets. Verify denied and authorized access before loading records. This is a record tracker, not a payment processor.

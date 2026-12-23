@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { paymentsApi } from "../../lib/api.js";
 import PaymentsClient from "./PaymentsClient.jsx";
 

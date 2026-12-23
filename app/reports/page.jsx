@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { paymentsApi } from "../../lib/api.js";
 import {
   calculatePaidCount,
@@ -19,8 +21,14 @@ export default async function Reports() {
   let payments = [];
   try {
     payments = await paymentsApi.getAll();
-  } catch (err) {
-    console.log("Error loading reports data:", err);
+  } catch {
+    return (
+      <main className="max-w-3xl mx-auto pt-32 px-6" role="alert">
+        <h1 className="text-2xl font-bold">Records unavailable</h1>
+        <p className="my-4">The service did not return any data. Check the connection and retry.</p>
+        <a className="underline" href="/reports">Try again</a>
+      </main>
+    );
   }
 
   const totalRevenue = calculateTotalRevenue(payments);
