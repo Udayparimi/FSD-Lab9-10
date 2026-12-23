@@ -4,3 +4,14 @@ dist
 .env
 .env.local
 .DS_Store
+
+# Local secrets and runtime data
+.env
+.env.*
+!.env.example
+node_modules/
+*.log
+*.pem
+*.key
+dist/
+.next/

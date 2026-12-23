@@ -17,16 +17,12 @@ function generateCustomerId() {
   return "CUS" + Math.floor(1000 + Math.random() * 9000);
 }
 
-function generatePin() {
-  return Math.floor(100000 + Math.random() * 900000).toString();
-}
+
 
 export default function RegistrationClient({ initialCustomers }) {
   const [customers, setCustomers] = useState(initialCustomers || []);
   const [form, setForm] = useState(emptyForm);
-  const [file, setFile] = useState(null);
   const [editingId, setEditingId] = useState(null);
-  const [visiblePins, setVisiblePins] = useState({});
   const [saving, setSaving] = useState(false);
 
   async function fetchCustomers() {
@@ -45,13 +41,10 @@ export default function RegistrationClient({ initialCustomers }) {
 
   function resetForm() {
     setForm(emptyForm);
-    setFile(null);
     setEditingId(null);
   }
 
-  function togglePin(id) {
-    setVisiblePins((prev) => ({ ...prev, [id]: !prev[id] }));
-  }
+
 
   function editCustomer(customer) {
     setEditingId(customer._id);
@@ -64,7 +57,6 @@ export default function RegistrationClient({ initialCustomers }) {
       room: customer.room || "",
       address: customer.address || "",
     });
-    setFile(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -111,10 +103,7 @@ export default function RegistrationClient({ initialCustomers }) {
       alert("Select Room Type");
       return;
     }
-    if (!editingId && !file) {
-      alert("Upload Government ID");
-      return;
-    }
+    
     if (address === "") {
       alert("Enter Address");
       return;
@@ -125,17 +114,12 @@ export default function RegistrationClient({ initialCustomers }) {
     try {
       const payload = { name, email, phone, checkin, gender, room, address };
 
-      // File contents aren't uploaded (no multer/file storage on the
-      // backend) — only the filename is recorded.
-      if (file) {
-        payload.file = file.name;
-      }
+      
 
       if (editingId) {
         await registrationsApi.update(editingId, payload);
       } else {
         payload.customerCode = generateCustomerId();
-        payload.pin = generatePin();
         await registrationsApi.create(payload);
       }
 
@@ -246,17 +230,7 @@ export default function RegistrationClient({ initialCustomers }) {
               </select>
             </div>
 
-            <div className="md:col-span-2">
-              <label htmlFor="file" className="block mb-2">
-                Government ID Proof
-              </label>
-              <input
-                id="file"
-                type="file"
-                className="w-full"
-                onChange={(e) => setFile(e.target.files?.[0] || null)}
-              />
-            </div>
+            <p className="md:col-span-2 text-sm text-gray-400">Practice form. Use fictional guest details only.</p>
 
             <div className="md:col-span-2">
               <label htmlFor="address" className="block mb-2">
@@ -295,7 +269,7 @@ export default function RegistrationClient({ initialCustomers }) {
                 <th className="px-6 py-4">Customer Name</th>
                 <th className="px-6 py-4">Room Type</th>
                 <th className="px-6 py-4">Check-in Date</th>
-                <th className="px-6 py-4">Temporary PIN</th>
+                
                 <th className="px-6 py-4">Actions</th>
               </tr>
             </thead>
@@ -303,7 +277,7 @@ export default function RegistrationClient({ initialCustomers }) {
             <tbody>
               {customers.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className="text-center p-8 text-gray-400">
+                  <td colSpan="5" className="text-center p-8 text-gray-400">
                     No customers registered yet.
                   </td>
                 </tr>
@@ -312,7 +286,6 @@ export default function RegistrationClient({ initialCustomers }) {
                   const checkinDate = customer.checkin
                     ? String(customer.checkin).split("T")[0]
                     : "";
-                  const pinVisible = !!visiblePins[customer._id];
 
                   return (
                     <tr
@@ -323,16 +296,7 @@ export default function RegistrationClient({ initialCustomers }) {
                       <td className="px-6 py-4">{customer.name}</td>
                       <td className="px-6 py-4">{customer.room}</td>
                       <td className="px-6 py-4">{checkinDate}</td>
-                      <td className="px-6 py-4">
-                        <span>{pinVisible ? customer.pin : "••••••"}</span>
-                        <button
-                          onClick={() => togglePin(customer._id)}
-                          aria-label="Show or hide temporary PIN"
-                          className="ml-3 text-gold hover:text-yellow-300 transition"
-                        >
-                          <i className="fa-solid fa-eye"></i>
-                        </button>
-                      </td>
+                      
                       <td className="px-6 py-4">
                         <div className="flex items-center justify-center gap-3">
                           <button

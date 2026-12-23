@@ -111,3 +111,17 @@ the browser).
   from the original app.
 - If the backend isn't running, SSR pages fall back to an empty state
   instead of crashing (errors are logged server-side).
+
+## Email
+
+Outbound mail is off by default. Only use a test SMTP inbox and synthetic guest addresses. Set `TEST_MAIL_TO` to the only permitted test inbox and `ENABLE_EMAIL=true` explicitly to enable the SMTP integration. The server omits temporary PINs and document names.
+
+## Local development boundary
+
+This is a single-user demo. Use synthetic data. The API binds to 127.0.0.1, limits request sizes, rejects unrecognized origins and disables response caching. Use a local development server on port 3000, 4173, 5173, 5500, 8000 or 8080. Use the included frontend dev server.
+
+Do not expose this API through a public tunnel. An origin check does not authenticate users. Keep credentials in an untracked environment file.
+
+## Verify reporting
+
+Run `node --test paymentStats.test.mjs` with Node 22.12 or newer. Revenue counts paid records only. Filter the ledger and use **Download totals** for a CSV without guest details.
