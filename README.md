@@ -26,8 +26,7 @@ it exactly as before.
   and a full-width scrollable modal on small screens.
 - Tailwind CSS is now compiled via PostCSS (`tailwindcss`/`autoprefixer`)
   instead of the CDN `<script>` tag.
-- Font Awesome and the Poppins Google Font are loaded the same way as
-  before, via `<link>` tags in the root layout.
+- Utility styles and original SVG icon masks are bundled locally. No external fonts are loaded.
 
 ## Project structure
 
@@ -91,15 +90,7 @@ public/
 
 ## Build for production
 
-```bash
-npm run build
-npm start
-```
-
-Make sure `NEXT_PUBLIC_API_URL` points at your deployed backend (it's
-read both at request time on the server and in the browser, so it needs
-to be reachable from wherever `npm start`/your host runs, not just from
-the browser).
+Use Node 24. Run `npm ci` in both the repository root and backend, then `npm run build` in the root. Production browsers use same-origin /api requests. Use the private operator configuration below before starting either service. Never bundle operator credentials into JavaScript.
 
 ## Notes
 
