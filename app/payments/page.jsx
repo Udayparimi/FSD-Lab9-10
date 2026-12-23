@@ -10,11 +10,12 @@ export const metadata = {
 // component that re-fetches and mutates data in the browser (CSR).
 export default async function PaymentsPage() {
   let initialPayments = [];
+  let initialError = false;
   try {
     initialPayments = await paymentsApi.getAll();
-  } catch (err) {
-    console.log("Error loading initial payments:", err);
+  } catch {
+    initialError = true;
   }
 
-  return <PaymentsClient initialPayments={initialPayments} />;
+  return <PaymentsClient initialPayments={initialPayments} initialError={initialError} />;
 }
